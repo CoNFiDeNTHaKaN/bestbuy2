@@ -1,5 +1,6 @@
-import products
+﻿import products
 import store
+
 
 def list_products(store_obj: store.Store):
     """Displays all active products in the store with an index number."""
@@ -10,10 +11,12 @@ def list_products(store_obj: store.Store):
         product.show()
     print("------")
 
+
 def show_total_amount(store_obj: store.Store):
     """Displays the total quantity of all items available in the store."""
     total_items = store_obj.get_total_quantity()
     print(f"Total of {total_items} items in store")
+
 
 def make_order(store_obj: store.Store):
     """Prompts the user to select products and quantities, then processes the order."""
@@ -62,6 +65,7 @@ def make_order(store_obj: store.Store):
         except Exception as error:
             print(f"Order failed: {error}")
 
+
 def start(store_obj: store.Store):
     """Runs the interactive CLI menu loop for the given store."""
     while True:
@@ -86,15 +90,19 @@ def start(store_obj: store.Store):
         else:
             print("Error with your choice! Try again!")
 
+
 def main():
     product_list = [
         products.Product("MacBook Air M2", price=1450, quantity=100),
         products.Product("Bose QuietComfort Earbuds", price=250, quantity=500),
         products.Product("Google Pixel 7", price=500, quantity=250),
+        products.NonStockedProduct("Windows License", price=125),
+        products.LimitedProduct("Shipping", price=10, quantity=250, maximum=1),
     ]
     best_buy = store.Store(product_list)
 
     start(best_buy)
+
 
 if __name__ == "__main__":
     main()

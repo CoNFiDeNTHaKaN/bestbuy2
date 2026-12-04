@@ -1,5 +1,5 @@
 ﻿import pytest
-from products import Product
+from products import Product, NonStockedProduct, LimitedProduct
 
 
 def test_create_normal_product():
@@ -42,3 +42,23 @@ def test_buying_larger_quantity_than_exists_raises_exception():
     product = Product("MacBook Air M2", price=1450, quantity=5)
     with pytest.raises(ValueError):
         product.buy(10)
+
+
+def test_non_stocked_product():
+    windows = NonStockedProduct("Windows License", price=125)
+    assert windows.get_quantity() == 0
+    assert windows.is_active() is True
+    total = windows.buy(3)
+    assert total == 375.0
+    assert windows.get_quantity() == 0
+    assert windows.is_active() is True
+
+
+def test_limited_product():
+    shipping = LimitedProduct("Shipping", price=10, quantity=250, maximum=1)
+    total = shipping.buy(1)
+    assert total == 10.0
+    assert shipping.get_quantity() == 249
+
+    with pytest.raises(ValueError):
+        shipping.buy(2)
