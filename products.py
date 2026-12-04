@@ -11,6 +11,7 @@
         self.price = float(price)
         self.quantity = int(quantity)
         self.active = True
+        self.promotion = None
 
     def get_quantity(self) -> int:
         return self.quantity
@@ -31,8 +32,17 @@
     def deactivate(self):
         self.active = False
 
+    def get_promotion(self):
+        return self.promotion
+
+    def set_promotion(self, promotion):
+        self.promotion = promotion
+
+    def _promotion_text(self) -> str:
+        return f", Promotion: {self.promotion.name}" if self.promotion else ""
+
     def show(self):
-        print(f"{self.name}, Price: {self.price}, Quantity: {self.quantity}")
+        print(f"{self.name}, Price: {self.price}, Quantity: {self.quantity}{self._promotion_text()}")
 
     def buy(self, quantity: int) -> float:
         if not self.active:
@@ -44,7 +54,11 @@
                 f"Insufficient stock for '{self.name}'. Available: {self.quantity}, Requested: {quantity}"
             )
 
-        total_price = float(self.price * quantity)
+        if self.promotion:
+            total_price = float(self.promotion.apply_promotion(self, quantity))
+        else:
+            total_price = float(self.price * quantity)
+
         self.set_quantity(self.quantity - quantity)
         return total_price
 
@@ -57,7 +71,7 @@ class NonStockedProduct(Product):
         self.quantity = 0
 
     def show(self):
-        print(f"{self.name}, Price: {self.price}, Quantity: Unlimited")
+        print(f"{self.name}, Price: {self.price}, Quantity: Unlimited{self._promotion_text()}")
 
     def buy(self, quantity: int) -> float:
         if not self.active:
@@ -65,6 +79,8 @@ class NonStockedProduct(Product):
         if quantity <= 0:
             raise ValueError("Purchase quantity must be greater than zero.")
 
+        if self.promotion:
+            return float(self.promotion.apply_promotion(self, quantity))
         return float(self.price * quantity)
 
 
@@ -76,7 +92,10 @@ class LimitedProduct(Product):
         self.maximum = int(maximum)
 
     def show(self):
-        print(f"{self.name}, Price: {self.price}, Quantity: {self.quantity}, Maximum: {self.maximum}")
+        print(
+            f"{self.name}, Price: {self.price}, Quantity: {self.quantity}, "
+            f"Maximum: {self.maximum}{self._promotion_text()}"
+        )
 
     def buy(self, quantity: int) -> float:
         if quantity > self.maximum:

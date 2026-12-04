@@ -1,5 +1,6 @@
 ﻿import pytest
 from products import Product, NonStockedProduct, LimitedProduct
+from promotions import Promotion, PercentDiscount, SecondHalfPrice, ThirdOneFree
 
 
 def test_create_normal_product():
@@ -62,3 +63,38 @@ def test_limited_product():
 
     with pytest.raises(ValueError):
         shipping.buy(2)
+
+
+def test_promotion_cannot_be_instantiated():
+    with pytest.raises(TypeError):
+        Promotion("Abstract Promo")
+
+
+def test_percent_discount_promotion():
+    windows = NonStockedProduct("Windows License", price=125)
+    thirty_percent = PercentDiscount("30% off!", percent=30)
+    windows.set_promotion(thirty_percent)
+    assert windows.get_promotion() == thirty_percent
+    assert windows.buy(2) == 175.0
+
+    # Removing promotion restores normal price
+    windows.set_promotion(None)
+    assert windows.buy(2) == 250.0
+
+
+def test_second_half_price_promotion():
+    mac = Product("MacBook Air M2", price=1000, quantity=10)
+    second_half = SecondHalfPrice("Second Half price!")
+    mac.set_promotion(second_half)
+    # 3 items: 1000 + 500 + 1000 = 2500
+    assert mac.buy(3) == 2500.0
+    assert mac.get_quantity() == 7
+
+
+def test_third_one_free_promotion():
+    earbuds = Product("Bose QuietComfort Earbuds", price=250, quantity=20)
+    third_free = ThirdOneFree("Third One Free!")
+    earbuds.set_promotion(third_free)
+    # 4 items: pay for 3 (1 free) = 750
+    assert earbuds.buy(4) == 750.0
+    assert earbuds.get_quantity() == 16
