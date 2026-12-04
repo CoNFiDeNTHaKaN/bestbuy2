@@ -67,7 +67,10 @@
         return f", Promotion: {self.promotion.name}" if self.promotion else ""
 
     def __str__(self) -> str:
-        return f"{self.name}, Price: ${self.price}, Quantity: {self.quantity}{self._promotion_text()}"
+        return (
+            f"{self.name}, Price: ${self.price}, "
+            f"Quantity: {self.quantity}{self._promotion_text()}"
+        )
 
     def __gt__(self, other) -> bool:
         if not isinstance(other, Product):
@@ -86,7 +89,8 @@
             raise ValueError("Purchase quantity must be greater than zero.")
         if quantity > self.quantity:
             raise ValueError(
-                f"Insufficient stock for '{self.name}'. Available: {self.quantity}, Requested: {quantity}"
+                f"Insufficient stock for '{self.name}'. "
+                f"Available: {self.quantity}, Requested: {quantity}"
             )
 
         if self.promotion:
