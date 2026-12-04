@@ -2,26 +2,57 @@
     def __init__(self, name: str, price: float, quantity: int):
         if not name or not isinstance(name, str):
             raise ValueError("Product name cannot be empty.")
-        if price < 0:
-            raise ValueError("Price cannot be negative.")
-        if quantity < 0:
-            raise ValueError("Quantity cannot be negative.")
 
         self.name = name
-        self.price = float(price)
-        self.quantity = int(quantity)
+        self._price = 0.0
+        self._quantity = 0
         self.active = True
-        self.promotion = None
+        self._promotion = None
+
+        self.price = price
+        self.quantity = quantity
+
+    @property
+    def price(self) -> float:
+        return self._price
+
+    @price.setter
+    def price(self, value: float):
+        if value < 0:
+            raise ValueError("Price cannot be negative.")
+        self._price = float(value)
+
+    @property
+    def quantity(self) -> int:
+        return self._quantity
+
+    @quantity.setter
+    def quantity(self, value: int):
+        if value < 0:
+            raise ValueError("Quantity cannot be negative.")
+        self._quantity = int(value)
+        if self._quantity == 0:
+            self.deactivate()
+
+    @property
+    def promotion(self):
+        return self._promotion
+
+    @promotion.setter
+    def promotion(self, value):
+        self._promotion = value
 
     def get_quantity(self) -> int:
         return self.quantity
 
     def set_quantity(self, quantity: int):
-        if quantity < 0:
-            raise ValueError("Quantity cannot be negative.")
         self.quantity = quantity
-        if self.quantity == 0:
-            self.deactivate()
+
+    def get_promotion(self):
+        return self.promotion
+
+    def set_promotion(self, promotion):
+        self.promotion = promotion
 
     def is_active(self) -> bool:
         return self.active
@@ -32,17 +63,21 @@
     def deactivate(self):
         self.active = False
 
-    def get_promotion(self):
-        return self.promotion
-
-    def set_promotion(self, promotion):
-        self.promotion = promotion
-
     def _promotion_text(self) -> str:
         return f", Promotion: {self.promotion.name}" if self.promotion else ""
 
-    def show(self):
-        print(f"{self.name}, Price: {self.price}, Quantity: {self.quantity}{self._promotion_text()}")
+    def __str__(self) -> str:
+        return f"{self.name}, Price: ${self.price}, Quantity: {self.quantity}{self._promotion_text()}"
+
+    def __gt__(self, other) -> bool:
+        if not isinstance(other, Product):
+            return NotImplemented
+        return self.price > other.price
+
+    def __lt__(self, other) -> bool:
+        if not isinstance(other, Product):
+            return NotImplemented
+        return self.price < other.price
 
     def buy(self, quantity: int) -> float:
         if not self.active:
@@ -59,19 +94,21 @@
         else:
             total_price = float(self.price * quantity)
 
-        self.set_quantity(self.quantity - quantity)
+        self.quantity -= quantity
         return total_price
 
 
 class NonStockedProduct(Product):
     def __init__(self, name: str, price: float):
         super().__init__(name, price, quantity=0)
+        self.active = True
 
-    def set_quantity(self, quantity: int):
-        self.quantity = 0
+    @Product.quantity.setter
+    def quantity(self, value: int):
+        self._quantity = 0
 
-    def show(self):
-        print(f"{self.name}, Price: {self.price}, Quantity: Unlimited{self._promotion_text()}")
+    def __str__(self) -> str:
+        return f"{self.name}, Price: ${self.price}, Quantity: Unlimited{self._promotion_text()}"
 
     def buy(self, quantity: int) -> float:
         if not self.active:
@@ -91,9 +128,9 @@ class LimitedProduct(Product):
             raise ValueError("Maximum purchase limit must be greater than zero.")
         self.maximum = int(maximum)
 
-    def show(self):
-        print(
-            f"{self.name}, Price: {self.price}, Quantity: {self.quantity}, "
+    def __str__(self) -> str:
+        return (
+            f"{self.name}, Price: ${self.price}, Quantity: {self.quantity}, "
             f"Maximum: {self.maximum}{self._promotion_text()}"
         )
 
